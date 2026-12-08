@@ -18,6 +18,26 @@ de dados com busca em largura (BFS) e busca em profundidade (DFS).
 
 As dependências ficam em `dependencias.csv` (20 tabelas e 23 dependências).
 
+## Impacto de uma falha (BFS)
+
+Pergunta: *a tabela X quebrou, quem é afetado?* A BFS parte de X e percorre o grafo por níveis
+com uma fila. O nível 1 são as tabelas que leem direto de X, o nível 2 as que leem do nível 1, e
+assim por diante. Cada tabela é marcada ao ser descoberta, então aparece uma única vez, no menor
+nível possível, mesmo quando há vários caminhos até ela.
+
+Exemplo com `bronze.pedidos`:
+
+```text
+Nível 1: silver.pedidos
+Nível 2: silver.pedidos_completos, gold.prazo_entrega
+Nível 3: gold.vendas_diarias, gold.vendas_por_categoria, gold.ticket_medio, gold.clientes_rfm, gold.painel_executivo
+```
+
+`gold.painel_executivo` aparece no nível 3 (via `gold.prazo_entrega`), e não no 4 (via
+`gold.vendas_diarias`), porque a BFS sempre encontra primeiro o caminho mais curto.
+
+Tempo O(V + E) e memória auxiliar O(V).
+
 ## Testes
 
 Requisito: Python 3.11 ou superior. O projeto usa apenas a biblioteca padrão.
