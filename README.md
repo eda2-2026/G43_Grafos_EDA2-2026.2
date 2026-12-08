@@ -1,4 +1,4 @@
-# G44_Grafos_EDA2-2026.2 — Linhagem de Dados
+# G43_Grafos_EDA2-2026.2 — Linhagem de Dados
 
 Projeto de Estruturas de Dados 2 (EDA2): a linhagem de dados de um lakehouse de e-commerce
 representada como um grafo direcionado, para responder perguntas do dia a dia de um engenheiro
@@ -12,7 +12,7 @@ de dados com **busca em largura (BFS)** e **busca em profundidade (DFS)**.
 
 ## Vídeo de apresentação
 
-- **Link do vídeo:** [Assistir no YouTube](COLE_AQUI_O_LINK_DO_VIDEO)
+- **Link do vídeo:** [Assistir no YouTube](https://youtu.be/Lqr373XIC9o)
 
 ## Objetivo
 
