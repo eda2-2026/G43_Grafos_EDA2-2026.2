@@ -54,6 +54,32 @@ Nível 3: bronze.produtos, bronze.pedidos, bronze.itens_pedido, bronze.pagamento
 
 Montar o reverso custa O(V + E), então a consulta continua O(V + E).
 
+## Ordem de execução e dependência circular (DFS)
+
+Pergunta: *em que ordem os jobs devem rodar?* Cada tabela precisa rodar depois de todas as
+tabelas de onde lê. Essa ordem é a **ordenação topológica**, obtida com DFS.
+
+A DFS vai o mais fundo possível antes de voltar e pinta cada tabela de uma cor:
+
+- **branco:** ainda não visitada;
+- **cinza:** visitada, mas a busca ainda está explorando o que depende dela;
+- **preto:** ela e tudo o que depende dela já foram explorados.
+
+Uma tabela só fica preta depois de todas as suas dependentes. Invertendo a ordem em que as tabelas
+ficam pretas, cada tabela aparece antes de todas as que leem dela. A DFS é iterativa, com pilha
+explícita, para não estourar o limite de recursão do Python em cadeias longas.
+
+Se a busca encontra uma aresta para uma tabela **cinza**, ela voltou para alguém que ainda está na
+pilha: é uma **dependência circular**, e nenhuma ordem de execução é possível. Nesse caso o trecho
+da pilha a partir dessa tabela é o próprio ciclo, que é mostrado no erro. Exemplo, se alguém fizer
+`silver.pedidos` ler de `gold.painel_executivo`:
+
+```text
+Dependência circular: gold.painel_executivo -> silver.pedidos -> silver.pedidos_completos -> gold.vendas_diarias -> gold.painel_executivo
+```
+
+Tempo O(V + E) e memória auxiliar O(V).
+
 ## Testes
 
 Requisito: Python 3.11 ou superior. O projeto usa apenas a biblioteca padrão.
