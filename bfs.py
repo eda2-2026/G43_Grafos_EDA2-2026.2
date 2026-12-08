@@ -45,3 +45,16 @@ def impacto(grafo, tabela):
     Nível 1 lê direto de `tabela`, nível 2 lê de alguém do nível 1, e assim por diante.
     """
     return agrupar_por_nivel(bfs(grafo, tabela))
+
+
+def linhagem(grafo, tabela):
+    """Tabelas de onde vêm os dados de `tabela`, agrupadas pela distância até ela.
+
+    É a mesma BFS rodando no grafo reverso: lá, os vizinhos de uma tabela são as
+    tabelas de onde ela lê. Nível 1 são as fontes diretas, nível 2 as fontes das
+    fontes, e assim por diante. Inverter o grafo custa O(V + E), então o total
+    continua O(V + E).
+    """
+    if tabela not in grafo:
+        raise KeyError(f"Tabela desconhecida: {tabela}")
+    return agrupar_por_nivel(bfs(grafo.reverso(), tabela))

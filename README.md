@@ -38,6 +38,22 @@ Nível 3: gold.vendas_diarias, gold.vendas_por_categoria, gold.ticket_medio, gol
 
 Tempo O(V + E) e memória auxiliar O(V).
 
+## Linhagem de uma tabela (BFS no grafo reverso)
+
+Pergunta: *de onde vêm os dados da tabela X?* É a mesma BFS, mas rodando no **grafo reverso**,
+em que todas as arestas são invertidas. Lá, os vizinhos de uma tabela são as tabelas de onde ela
+lê, então a busca anda "para trás" até chegar às fontes no bronze.
+
+Exemplo com `gold.clientes_rfm`:
+
+```text
+Nível 1: silver.clientes, silver.pedidos_completos
+Nível 2: bronze.clientes, silver.produtos, silver.pedidos, silver.itens_pedido, silver.pagamentos
+Nível 3: bronze.produtos, bronze.pedidos, bronze.itens_pedido, bronze.pagamentos
+```
+
+Montar o reverso custa O(V + E), então a consulta continua O(V + E).
+
 ## Testes
 
 Requisito: Python 3.11 ou superior. O projeto usa apenas a biblioteca padrão.

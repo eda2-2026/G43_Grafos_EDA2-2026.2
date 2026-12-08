@@ -1,6 +1,6 @@
 import unittest
 
-from bfs import agrupar_por_nivel, bfs, impacto
+from bfs import agrupar_por_nivel, bfs, impacto, linhagem
 from grafo import Grafo, carregar_csv
 
 
@@ -74,6 +74,49 @@ class TestImpacto(unittest.TestCase):
         afetadas = [t for nivel in impacto(carregar_csv(), "bronze.clientes") for t in nivel]
         self.assertIn("gold.painel_executivo", afetadas)
         self.assertNotIn("gold.vendas_diarias", afetadas)
+
+
+class TestLinhagem(unittest.TestCase):
+    def test_tabela_inexistente(self):
+        with self.assertRaises(KeyError):
+            linhagem(Grafo(), "nao_existe")
+
+    def test_cadeia_percorrida_de_tras_para_frente(self):
+        g = grafo_de(("a", "b"), ("b", "c"))
+        self.assertEqual(linhagem(g, "c"), [["b"], ["a"]])
+
+    def test_tabela_sem_fontes(self):
+        g = grafo_de(("a", "b"))
+        self.assertEqual(linhagem(g, "a"), [])
+
+    def test_nao_altera_o_grafo_original(self):
+        g = grafo_de(("a", "b"))
+        linhagem(g, "b")
+        self.assertEqual(g.vizinhos("a"), ["b"])
+        self.assertEqual(g.vizinhos("b"), [])
+
+    def test_linhagem_de_gold_clientes_rfm(self):
+        niveis = linhagem(carregar_csv(), "gold.clientes_rfm")
+        self.assertEqual(niveis, [
+            ["silver.clientes", "silver.pedidos_completos"],
+            ["bronze.clientes", "silver.produtos", "silver.pedidos",
+             "silver.itens_pedido", "silver.pagamentos"],
+            ["bronze.produtos", "bronze.pedidos", "bronze.itens_pedido", "bronze.pagamentos"],
+        ])
+
+    def test_bronze_nao_tem_linhagem(self):
+        g = carregar_csv()
+        for tabela in g.vertices():
+            if tabela.startswith("bronze."):
+                self.assertEqual(linhagem(g, tabela), [])
+
+    def test_painel_executivo_vem_de_todo_o_bronze(self):
+        g = carregar_csv()
+        fontes = [t for nivel in linhagem(g, "gold.painel_executivo") for t in nivel]
+        bronze = [t for t in g.vertices() if t.startswith("bronze.")]
+        self.assertTrue(set(bronze) <= set(fontes))
+        self.assertNotIn("gold.inadimplencia", fontes)
+        self.assertNotIn("gold.vendas_por_categoria", fontes)
 
 
 if __name__ == "__main__":
