@@ -12,6 +12,8 @@ Encontrar uma aresta para uma tabela CINZA significa voltar para alguém que ain
 está na pilha, ou seja, um ciclo (dependência circular).
 """
 
+from bfs import bfs
+
 BRANCO, CINZA, PRETO = 0, 1, 2
 
 
@@ -76,3 +78,19 @@ def ordem_topologica(grafo):
     if ciclo:
         raise CicloEncontrado(ciclo)
     return pos_ordem[::-1]
+
+
+def reprocessamento(grafo, tabela):
+    """Plano de reprocessamento quando `tabela` chega com dado errado.
+
+    Junta as duas buscas:
+    1. BFS a partir de `tabela`: quais tabelas precisam ser reprocessadas
+       (ela mesma e todas as que dependem dela, direta ou indiretamente);
+    2. DFS: a ordem topológica do grafo inteiro, filtrada só para essas tabelas.
+
+    Uma subsequência de uma ordem topológica continua respeitando as dependências,
+    então o plano roda cada tabela depois de todas as suas fontes que também foram
+    reprocessadas. A própria `tabela` é sempre a primeira. Tempo O(V + E).
+    """
+    afetadas = bfs(grafo, tabela)
+    return [t for t in ordem_topologica(grafo) if t in afetadas]

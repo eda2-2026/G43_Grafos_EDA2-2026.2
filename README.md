@@ -80,9 +80,55 @@ Dependência circular: gold.painel_executivo -> silver.pedidos -> silver.pedidos
 
 Tempo O(V + E) e memória auxiliar O(V).
 
-## Testes
+## Plano de reprocessamento (BFS + DFS)
 
-Requisito: Python 3.11 ou superior. O projeto usa apenas a biblioteca padrão.
+Pergunta: *a tabela X chegou com dado errado, o que reprocesso e em que ordem?* A resposta junta
+as duas buscas:
+
+1. **BFS** a partir de X: quais tabelas precisam ser reprocessadas (X e todas as que dependem dela);
+2. **DFS**: a ordem de execução do grafo inteiro, filtrada só para essas tabelas.
+
+Filtrar uma ordem topológica mantém a ordem relativa entre as tabelas que sobram, então o plano
+continua respeitando as dependências. Exemplo com `bronze.pedidos`:
+
+```text
+Reprocessar 9 tabelas, nesta ordem:
+  1. bronze.pedidos
+  2. silver.pedidos
+  3. gold.prazo_entrega
+  4. silver.pedidos_completos
+  5. gold.ticket_medio
+  6. gold.vendas_por_categoria
+  7. gold.vendas_diarias
+  8. gold.clientes_rfm
+  9. gold.painel_executivo
+```
+
+As outras 11 tabelas, como `gold.inadimplencia`, ficam de fora porque não leem nada de
+`bronze.pedidos`. Tempo O(V + E).
+
+## Como executar
+
+Requisito: Python 3.11 ou superior. O projeto usa apenas a biblioteca padrão. Na pasta do projeto:
+
+```bash
+python main.py
+```
+
+```text
+=== Linhagem de Dados ===
+1 - Listar tabelas
+2 - Impacto de uma falha (BFS)
+3 - Linhagem de uma tabela (BFS no grafo reverso)
+4 - Ordem de execução dos jobs (DFS)
+5 - Plano de reprocessamento (BFS + DFS)
+0 - Sair
+```
+
+Os nomes das tabelas aceitam letras maiúsculas ou minúsculas. `Ctrl+C` ou o fim da entrada
+encerram o programa sem exibir uma pilha de erro.
+
+## Testes
 
 ```bash
 python -m unittest -v

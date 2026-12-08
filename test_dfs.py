@@ -1,6 +1,6 @@
 import unittest
 
-from dfs import CicloEncontrado, encontrar_ciclo, ordem_topologica
+from dfs import CicloEncontrado, encontrar_ciclo, ordem_topologica, reprocessamento
 from grafo import Grafo, carregar_csv
 
 
@@ -100,6 +100,44 @@ class TestEncontrarCiclo(unittest.TestCase):
             ordem_topologica(g)
         self.assertEqual(contexto.exception.ciclo, ["a", "b", "a"])
         self.assertEqual(str(contexto.exception), "Dependência circular: a -> b -> a")
+
+
+class TestReprocessamento(unittest.TestCase):
+    def test_tabela_inexistente(self):
+        with self.assertRaises(KeyError):
+            reprocessamento(Grafo(), "nao_existe")
+
+    def test_tabela_sem_dependentes_reprocessa_so_ela(self):
+        g = grafo_de(("a", "b"))
+        self.assertEqual(reprocessamento(g, "b"), ["b"])
+
+    def test_nao_inclui_tabelas_acima_nem_ao_lado(self):
+        # x -> a -> b, e y fica de fora porque não depende de a
+        g = grafo_de(("x", "a"), ("a", "b"), ("x", "y"))
+        self.assertEqual(reprocessamento(g, "a"), ["a", "b"])
+
+    def test_diamante_respeita_as_dependencias(self):
+        g = grafo_de(("a", "b"), ("a", "c"), ("b", "d"), ("c", "d"))
+        plano = reprocessamento(g, "a")
+        self.assertEqual(plano[0], "a")
+        self.assertEqual(plano[-1], "d")
+        self.assertCountEqual(plano, ["a", "b", "c", "d"])
+
+    def test_plano_de_bronze_pedidos(self):
+        g = carregar_csv()
+        plano = reprocessamento(g, "bronze.pedidos")
+        self.assertEqual(plano[0], "bronze.pedidos")
+        self.assertEqual(len(plano), 9)
+        self.assertNotIn("gold.inadimplencia", plano)
+        posicao = {t: i for i, t in enumerate(plano)}
+        for origem in plano:
+            for destino in g.vizinhos(origem):
+                self.assertLess(posicao[origem], posicao[destino])
+
+    def test_ciclo_impede_o_plano(self):
+        g = grafo_de(("a", "b"), ("b", "a"))
+        with self.assertRaises(CicloEncontrado):
+            reprocessamento(g, "a")
 
 
 if __name__ == "__main__":
